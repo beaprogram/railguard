@@ -1,0 +1,12 @@
+image:
+  repository: ""
+  digest: ""
+serviceAccount:
+  annotations: {}
+archive:
+  bucket: ""
+  region: ca-central-1
+  createBucket: false
+resources:
+  requests: { cpu: 200m, memory: 256Mi }
+  limits: { cpu: "1", memory: 512Mi }

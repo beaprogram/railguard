@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: railguard-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1500
+            response-timeout: 5s
+          routes:
+            - id: desk
+              uri: ${PAYMENT_INTAKE_URI:http://payment-intake:8080}
+              predicates:
+                - Path=/api/csrf,/api/login,/api/logout,/api/me,/api/customers,/api/payments,/api/payments/**,/api/exceptions,/api/exceptions/**
+
+            - id: payment-intake-health
+              uri: ${PAYMENT_INTAKE_URI:http://payment-intake:8080}
+              predicates:
+                - Path=/api/system/payment-intake
+                - Method=GET
+              filters:
+                - SetPath=/actuator/health/readiness
+            - id: limits-service-health
+              uri: ${LIMITS_SERVICE_URI:http://limits-service:8080}
+              predicates:
+                - Path=/api/system/limits
+                - Method=GET
+              filters:
+                - SetPath=/actuator/health/readiness
+            - id: archive-service-health
+              uri: ${ARCHIVE_SERVICE_URI:http://archive-service:8080}
+              predicates:
+                - Path=/api/system/archive
+                - Method=GET
+              filters:
+                - SetPath=/actuator/health/readiness
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true

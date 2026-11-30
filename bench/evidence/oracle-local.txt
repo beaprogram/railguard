@@ -1,0 +1,173 @@
+
+Session altered.
+
+
+User created.
+
+
+Grant succeeded.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Index created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+Package created.
+
+
+Package body created.
+
+
+Table created.
+
+
+1 row created.
+
+
+Table created.
+
+
+Table created.
+
+
+Package created.
+
+
+Package body created.
+
+
+PL/SQL procedure successfully completed.
+
+ARCHIVE|ROW|1|500000|13.8|36231.88
+ARCHIVE|BULK|1|500000|12.62|39619.65
+ARCHIVE|BULK|2|500000|10.57|47303.69
+ARCHIVE|ROW|2|500000|18.68|26766.6
+ARCHIVE|ROW|3|500000|13.59|36791.76
+ARCHIVE|BULK|3|500000|8.24|60679.61
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 3387644107
+
+--------------------------------------------------------------------
+| Id  | Operation		| Name		   | Pstart| Pstop |
+--------------------------------------------------------------------
+|   0 | SELECT STATEMENT	|		   |	   |	   |
+|*  1 |  COUNT STOPKEY		|		   |	   |	   |
+|   2 |   VIEW			|		   |	   |	   |
+|*  3 |    SORT ORDER BY STOPKEY|		   |	   |	   |
+|*  4 |     HASH JOIN		|		   |	   |	   |
+|   5 |      PARTITION RANGE ALL|		   |1048575|	 1 |
+|*  6 |       TABLE ACCESS FULL | EXCEPTIONS	   |1048575|	 1 |
+|   7 |      TABLE ACCESS FULL	| PAYMENT_REQUESTS |	   |	   |
+--------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=100)
+   3 - filter(ROWNUM<=100)
+   4 - access("P"."PAYMENT_ID"="E"."PAYMENT_ID")
+   6 - filter("E"."STATE"='OPEN' AND
+	      TRUNC(INTERNAL_FUNCTION("E"."CREATED_AT"))>=TO_DATE(' 2026-10-03
+	      00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+QUEUE|BASELINE|50|100|1340|26.8
+QUEUE|INDEX_ONLY|50|100|800|16
+QUEUE|INDEX_AND_PRUNING|50|100|450|9
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1342420924
+
+-----------------------------------------------------------------------------------------------
+| Id  | Operation					| Name		      | Pstart| Pstop |
+-----------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT				|		      |       |       |
+|*  1 |  COUNT STOPKEY					|		      |       |       |
+|   2 |   VIEW						|		      |       |       |
+|*  3 |    SORT ORDER BY STOPKEY			|		      |       |       |
+|   4 |     NESTED LOOPS				|		      |       |       |
+|   5 |      NESTED LOOPS				|		      |       |       |
+|   6 |       PARTITION RANGE ALL			|		      |1048575|     1 |
+|   7 |        TABLE ACCESS BY LOCAL INDEX ROWID BATCHED| EXCEPTIONS	      |1048575|     1 |
+|*  8 | 	INDEX RANGE SCAN			| EXCEPTION_QUEUE_IDX |1048575|     1 |
+|*  9 |       INDEX UNIQUE SCAN 			| SYS_C009022	      |       |       |
+|  10 |      TABLE ACCESS BY INDEX ROWID		| PAYMENT_REQUESTS    |       |       |
+-----------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=100)
+   3 - filter(ROWNUM<=100)
+   8 - access("E"."STATE"='OPEN')
+       filter(TRUNC(SYS_OP_UNDESCEND(SYS_OP_DESCEND("CREATED_AT")))>=TO_DATE('
+	      2026-10-03 00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+   9 - access("P"."PAYMENT_ID"="E"."PAYMENT_ID")
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 885818853
+
+-----------------------------------------------------------------------------------------------
+| Id  | Operation					| Name		      | Pstart| Pstop |
+-----------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT				|		      |       |       |
+|*  1 |  COUNT STOPKEY					|		      |       |       |
+|   2 |   VIEW						|		      |       |       |
+|*  3 |    SORT ORDER BY STOPKEY			|		      |       |       |
+|   4 |     NESTED LOOPS				|		      |       |       |
+|   5 |      NESTED LOOPS				|		      |       |       |
+|   6 |       PARTITION RANGE ITERATOR			|		      |1048575|    23 |
+|   7 |        TABLE ACCESS BY LOCAL INDEX ROWID BATCHED| EXCEPTIONS	      |1048575|    23 |
+|*  8 | 	INDEX RANGE SCAN			| EXCEPTION_QUEUE_IDX |1048575|    23 |
+|*  9 |       INDEX UNIQUE SCAN 			| SYS_C009022	      |       |       |
+|  10 |      TABLE ACCESS BY INDEX ROWID		| PAYMENT_REQUESTS    |       |       |
+-----------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=100)
+   3 - filter(ROWNUM<=100)
+   8 - access("E"."STATE"='OPEN' AND SYS_OP_DESCEND("CREATED_AT")<=HEXTORAW('8781F5FCFE
+	      F8FEFAFF'))
+       filter(SYS_OP_UNDESCEND(SYS_OP_DESCEND("CREATED_AT"))>=TO_DATE(' 2026-10-03
+	      00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+   9 - access("P"."PAYMENT_ID"="E"."PAYMENT_ID")
+EXCHANGE|175000|175000|0|40

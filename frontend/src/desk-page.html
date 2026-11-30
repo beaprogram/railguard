@@ -1,0 +1,96 @@
+<header class="nav">
+  <div class="brand">RailGuard</div>
+  <a routerLink="/status">Service status</a>
+  <div class="account">{{ api.profile()?.username }} · {{ api.profile()?.roles?.join(', ') }}</div>
+  <button type="button" class="secondary" (click)="signOut()">Sign out</button>
+</header>
+<main class="desk">
+  <h1>Payment operations</h1>
+  <p>Submit fictional CAD payments and review exceptions. Limit usage resets at midnight UTC.</p>
+  @if (error()) { <p role="alert" class="notice error">{{ error() }}</p> }
+  @if (status()) { <p role="status" class="notice">{{ status() }}</p> }
+  <div class="grid">
+    <section class="panel" aria-labelledby="submit-title">
+      <h2 id="submit-title">Submit a payment</h2>
+      <form [formGroup]="intake" (ngSubmit)="submit()">
+        <label for="customer">Customer</label>
+        <select id="customer" formControlName="customer">
+          @for (customer of customerList(); track customer.id) {
+            <option [value]="customer.id">{{ customer.name }} · {{ customer.id }}</option>
+          }
+        </select>
+        <label for="amount">Amount in CAD</label>
+        <input id="amount" formControlName="amount" inputmode="decimal">
+        <label for="key">Idempotency key</label>
+        <input id="key" formControlName="key" spellcheck="false">
+        <p class="hint">Reuse the key to retry the same payment. Generate a new key for a different payment.</p>
+        <div class="actions">
+          <button type="submit" [disabled]="busy() || intake.invalid">Submit payment</button>
+          <button type="button" class="secondary" (click)="newKey()">New key</button>
+        </div>
+      </form>
+      @if (result(); as payment) {
+        <p class="notice"><b>{{ payment.state }}</b> · {{ payment.paymentId }}</p>
+      }
+    </section>
+    <section class="panel" aria-labelledby="usage-title">
+      <h2 id="usage-title">Limit usage today</h2>
+      <ul class="usage">
+        @for (customer of customerList(); track customer.id) {
+          <li><b>{{ customer.name }}</b>
+            <p>{{ customer.usedToday | currency:'CAD' }} used of {{ customer.dailyLimit | currency:'CAD' }}</p>
+            <small>{{ customer.perPaymentLimit | currency:'CAD' }} per payment · Review starts at {{ customer.reviewThreshold | currency:'CAD' }}</small>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+  <section class="panel queue" aria-labelledby="queue-title">
+    <div class="heading">
+      <div><h2 id="queue-title">Exception queue</h2><p>Latest 100 cases in the past 30 days.</p></div>
+      <div class="actions">
+        <label for="queue-filter" class="visually-hidden">Exception status</label>
+        <select id="queue-filter" #queueFilter [value]="filter()" (change)="setFilter(queueFilter.value)">
+          <option value="OPEN">Open</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option>
+        </select>
+        <button type="button" class="secondary" (click)="refresh()">Refresh queue</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Customer</th><th>Amount</th><th>Reason</th><th>Status</th><th>Case</th></tr></thead>
+        <tbody>
+          @for (item of queue(); track item.paymentId) {
+            <tr><td>{{ item.customerId }}</td><td>{{ item.amount | currency:'CAD' }}</td>
+              <td>{{ item.reason }}</td><td>{{ item.state }}</td>
+              <td><button type="button" class="secondary" (click)="open(item)">Open {{ item.paymentId.slice(0, 8) }}</button></td></tr>
+          } @empty { <tr><td colspan="5">No cases match the filter.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  @if (selected(); as item) {
+    <section class="panel" aria-labelledby="case-title">
+      <h2 id="case-title">Case {{ item.paymentId.slice(0, 8) }}</h2>
+      <p>{{ item.customerId }} · {{ item.amount | currency:'CAD' }} · {{ item.reason }}</p>
+      @if (canReview() && item.state === 'OPEN') {
+        <form [formGroup]="decision">
+          <label for="review-note">Decision note</label>
+          <textarea id="review-note" formControlName="note" rows="3" maxlength="500"></textarea>
+          <div class="actions">
+            <button type="button" (click)="review('APPROVE')" [disabled]="busy() || decision.invalid">Approve</button>
+            <button type="button" class="danger" (click)="review('REJECT')" [disabled]="busy() || decision.invalid">Reject</button>
+          </div>
+        </form>
+      }
+      <h3>Audit history</h3>
+      <ol aria-label="Audit history">
+        @for (event of activity(); track $index) {
+          <li><strong>{{ event.action }}</strong> · {{ event.actor }} · {{ event.createdAt | date:'MMM d, HH:mm' }}
+            @if (event.detail) { <p>{{ event.detail }}</p> }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+</main>

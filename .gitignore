@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+**/target/
+**/node_modules/
+**/dist/
+**/.angular/
+**/test-results/
+**/playwright-report/
+.tools/
+**/.terraform/
+*.tfstate*
+*.tfplan
+infra/aws/validator.zip
+**/__pycache__/

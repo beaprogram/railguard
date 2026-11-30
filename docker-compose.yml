@@ -1,0 +1,91 @@
+name: railguard
+x-java-service: &java-service
+  image: railguard-local:0.1.0
+  mem_limit: 384m
+  healthcheck:
+    test: ["CMD", "curl", "--fail", "--silent", "--max-time", "4", "http://localhost:8080/actuator/health/readiness"]
+    interval: 10s
+    timeout: 5s
+    retries: 8
+    start_period: 25s
+
+x-db-service: &db-service
+  <<: *java-service
+  pull_policy: never
+  depends_on:
+    oracle:
+      condition: service_healthy
+  environment: &db-environment
+    SPRING_DATASOURCE_URL: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
+    SPRING_DATASOURCE_USERNAME: railguard
+    SPRING_DATASOURCE_PASSWORD: ${RAILGUARD_DB_PASSWORD:-RailguardLocal21}
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23.26.4-slim@sha256:48a3d9db7fa7c2a2fdbdf5fff7502c93e807349a2d625718fe61668cc3daa844
+    environment:
+      ORACLE_RANDOM_PASSWORD: "yes"
+      APP_USER: railguard
+      APP_USER_PASSWORD: ${RAILGUARD_DB_PASSWORD:-RailguardLocal21}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 45s
+  gateway:
+    <<: *java-service
+    build: .
+    ports:
+      - "127.0.0.1:${RAILGUARD_PORT:-8093}:8080"
+    depends_on:
+      payment-intake:
+        condition: service_healthy
+      limits-service:
+        condition: service_healthy
+      archive-service:
+        condition: service_healthy
+  payment-intake:
+    <<: *db-service
+    command: ["/app/payment-intake.jar"]
+  limits-service:
+    <<: *db-service
+    command: ["/app/limits-service.jar"]
+  archive-service:
+    <<: *db-service
+    command: ["/app/archive-service.jar"]
+    environment:
+      <<: *db-environment
+      RAILGUARD_ARCHIVE_ENDPOINT: ${RAILGUARD_S3_ENDPOINT:-http://s3:9000}
+      RAILGUARD_ARCHIVE_CREATE_BUCKET: "true"
+      RAILGUARD_ARCHIVE_VALIDATOR: http://archive-validator:8080/2015-03-31/functions/function/invocations
+  s3:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_ACCESS_KEY: local-development
+      RUSTFS_SECRET_KEY: local-development-only
+    volumes:
+      - archive-objects:/data
+  archive-validator:
+    build: ./lambda/archive-validator
+    environment:
+      AWS_ACCESS_KEY_ID: local-development
+      AWS_SECRET_ACCESS_KEY: local-development-only
+      AWS_DEFAULT_REGION: us-east-1
+      ARCHIVE_BUCKET: railguard-archives
+      ARCHIVE_BUCKETS: railguard-archives,railguard-dev-archives,railguard-qa-archives,railguard-prod-archives
+      S3_ENDPOINT: ${RAILGUARD_S3_ENDPOINT:-http://s3:9000}
+  localstack:
+    image: localstack/localstack:4.10.0
+    profiles: ["localstack"]
+    environment:
+      SERVICES: s3
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:-}
+
+volumes:
+  oracle-data:
+  archive-objects:

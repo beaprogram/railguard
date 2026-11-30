@@ -1,0 +1,16 @@
+image:
+  repository: localhost:5051/railguard/app
+  digest: ""
+  pullPolicy: IfNotPresent
+databaseSecret: railguard-db
+archive:
+  bucket: railguard-archives
+  region: us-east-1
+  endpoint: ""
+  validator: ""
+  createBucket: false
+serviceAccount:
+  annotations: {}
+resources:
+  requests: { cpu: 100m, memory: 144Mi }
+  limits: { cpu: "1", memory: 384Mi }
