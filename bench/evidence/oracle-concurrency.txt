@@ -1,0 +1,6 @@
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.885 s -- in dev.railguard.limitsservice.LimitsApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+LIMIT_BENCH attempted=64 accepted=10 daily_limited=54 peak_concurrency=8 used=1000 cap=1000 violations=0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 34.22 s -- in dev.railguard.limitsservice.LimitsOracleIT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

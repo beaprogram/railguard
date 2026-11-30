@@ -1,0 +1,2 @@
+{"status":"COMPLETED","jobId":0,"result":"Archived and validated 1 rows. No eligible rows"}
+KIND_ARCHIVE_SOURCE|0

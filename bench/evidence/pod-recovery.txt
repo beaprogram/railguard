@@ -1,0 +1,4 @@
+POD_DELETE|payment-intake-6bb8856d99-26v44|e497e4bc-067c-4dc0-a45f-8576c7d51c9b
+POD_READY|0c62ea1d-4375-415f-a862-7447d74cb33e
+API|unique_payments=96|matched_replays=96|workers=12|attempts=204|recoverable_errors={'AssertionError': 76}|seconds=17.77
+ORACLE|requests=96|distinct_ids=96|approved=96|ledger_rows=96|duplicate_rows=0

@@ -1,0 +1,4 @@
+true
+SOURCE|1
+{"status":"COMPLETED","result":"Archived and validated 1 rows. No eligible rows","jobId":12}
+SOURCE|0

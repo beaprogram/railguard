@@ -54,6 +54,7 @@ def run(url, namespace, context):
     old_uid, old_pod = original.split(":")
     start = threading.Barrier(WORKERS)
     reached_load = threading.Event()
+    pod_deletion = threading.Event()
     attempt_lock = threading.Lock()
     attempts = 0
     recovered = Counter()
@@ -71,7 +72,11 @@ def run(url, namespace, context):
                 status, payment = desk.post("/api/payments", body, key=key)
                 if status == 200 and payment["state"] == "APPROVED":
                     return desk, payment["paymentId"]
-                if status not in (401, 403, 502, 503, 504) and payment and payment.get("state") != "PENDING":
+                gateway_disconnect = (
+                    status == 500 and pod_deletion.is_set() and payment and "requestId" in payment
+                )
+                pending = status == 200 and payment and payment.get("state") == "PENDING"
+                if status not in (401, 403, 502, 503, 504) and not gateway_disconnect and not pending:
                     raise RuntimeError(f"Unexpected payment response: HTTP {status} {payment}")
                 label = str(status)
             except (urllib.error.URLError, TimeoutError, ConnectionError, AssertionError) as failure:
@@ -98,6 +103,7 @@ def run(url, namespace, context):
     def disrupt():
         if not reached_load.wait(30):
             raise RuntimeError("Intake load did not start")
+        pod_deletion.set()
         print(f"POD_DELETE|{old_pod}|{old_uid}", flush=True)
         print(kubectl(namespace, "delete", "pod", old_pod, "--grace-period=0", "--force", "--wait=false"), flush=True)
 

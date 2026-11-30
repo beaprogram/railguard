@@ -1,0 +1,47 @@
+[Pipeline] { (Checkout)
+SOURCE|2f21e0a6a8e75941cee46bfe8315484e2d23a13f|1796012017
+[Pipeline] { (Build)
+[Pipeline] { (Unit Tests)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.555 s -- in dev.railguard.gateway.GatewayTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in dev.railguard.paymentintake.PaymentsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.490 s -- in dev.railguard.limitsservice.LimitsApiTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in dev.railguard.archiveservice.ArchiveStoreTest
+[Pipeline] { (Integration Tests)
+LIMIT_BENCH attempted=64 accepted=10 daily_limited=54 peak_concurrency=8 used=1000 cap=1000 violations=0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.73 s -- in dev.railguard.limitsservice.LimitsOracleIT
+[Pipeline] { (Build Images)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.971 s -- in dev.railguard.gateway.GatewayTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in dev.railguard.paymentintake.PaymentsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.989 s -- in dev.railguard.limitsservice.LimitsApiTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s -- in dev.railguard.archiveservice.ArchiveStoreTest
+[Pipeline] { (Deploy Dev)
+[Pipeline] { (Smoke Test Dev)
+Verified login, CSRF, idempotent payments, role restrictions, stale review and audit.
+[Pipeline] { (Deploy QA)
+[Pipeline] { (Smoke Test QA)
+Verified login, CSRF, idempotent payments, role restrictions, stale review and audit.
+[Pipeline] { (Manual Approval)
+Promote the tested image digest to the local prod namespace?
+Approved by demo-operator
+[Pipeline] { (Deploy Prod)
+Verified login, CSRF, idempotent payments, role restrictions, stale review and audit.
+PROMOTED|2f21e0a6a8e75941cee46bfe8315484e2d23a13f|sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58|1796012365
+Finished: SUCCESS
+
+{"number": 4, "result": "SUCCESS", "timestamp": 1796012024222, "duration": 341233}
+
+NAMESPACE|dev
+archive-service   1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
+gateway           1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
+limits-service    1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
+payment-intake    1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
+NAMESPACE|qa
+archive-service   1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
+gateway           1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
+limits-service    1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
+payment-intake    1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
+NAMESPACE|prod
+archive-service   1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
+gateway           1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
+limits-service    1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
+payment-intake    1     localhost:5051/railguard/app@sha256:d0ff011e6e4e8c572e333608422b05bae06af4b8ef011466ba6e857754dc3c58
