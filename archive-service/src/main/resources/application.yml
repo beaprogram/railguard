@@ -5,7 +5,7 @@ spring:
     job:
       enabled: false
     jdbc:
-      initialize-schema: always
+      initialize-schema: never
   datasource:
     hikari:
       maximum-pool-size: 3
@@ -23,4 +23,4 @@ management:
         enabled: true
       group:
         readiness:
-          include: readinessState,db
+          include: readinessState,db,archiveSchema
